@@ -1,0 +1,66 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tiny Tasks</title>
+    <link rel="stylesheet" href="{% static 'tasks/styles.css' %}">
+</head>
+<body>
+    <main class="app-shell">
+        <section class="hero" aria-labelledby="page-title">
+            <p class="eyebrow">Django task tracker</p>
+            <h1 id="page-title">Tiny Tasks</h1>
+            <p class="lede">Capture a task, mark it done, and keep the list moving.</p>
+        </section>
+
+        <section class="workspace" aria-label="Task workspace">
+            <form class="task-form" method="post">
+                {% csrf_token %}
+                <div class="field">
+                    <label for="{{ form.title.id_for_label }}">Task</label>
+                    {{ form.title }}
+                    {{ form.title.errors }}
+                </div>
+                <div class="field">
+                    <label for="{{ form.description.id_for_label }}">Notes</label>
+                    {{ form.description }}
+                    {{ form.description.errors }}
+                </div>
+                <button type="submit">Add task</button>
+            </form>
+
+            <div class="task-list" aria-live="polite">
+                {% for task in tasks %}
+                    <article class="task-card {% if task.completed %}is-complete{% endif %}">
+                        <div>
+                            <h2>{{ task.title }}</h2>
+                            {% if task.description %}
+                                <p>{{ task.description }}</p>
+                            {% endif %}
+                            <time datetime="{{ task.created_at|date:'c' }}">
+                                {{ task.created_at|date:"M j, Y g:i A" }}
+                            </time>
+                        </div>
+                        <div class="task-actions">
+                            <form method="post" action="{% url 'task-toggle' task.pk %}">
+                                {% csrf_token %}
+                                <button type="submit">
+                                    {% if task.completed %}Reopen{% else %}Done{% endif %}
+                                </button>
+                            </form>
+                            <form method="post" action="{% url 'task-delete' task.pk %}">
+                                {% csrf_token %}
+                                <button class="danger" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </article>
+                {% empty %}
+                    <p class="empty-state">No tasks yet. Add the first one above.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+</body>
+</html>
